@@ -49,3 +49,69 @@ for b in blocks:
           "Length:", hex(blocks[b])[2:].upper())
 
     addr += blocks[b]
+
+
+
+
+
+
+
+code = [
+    "START 1000",
+    "USE CODE",
+    "LDA ALPHA",
+    "STA BETA",
+
+    "USE DATA",
+    "ALPHA RESW 2",
+    "BETA RESW 3",
+
+    "USE EXTRA",
+    "TEMP RESW 1",
+
+    "END"
+]
+
+blocks = {}
+order = []
+
+current = ""
+
+start_addr = 0x1000
+
+for line in code:
+
+    parts = line.split()
+
+    if parts[0] == "USE":
+
+        current = parts[1]
+
+        if current not in blocks:
+
+            blocks[current] = 0
+
+            order.append(current)
+
+    elif "RESW" in line:
+
+        n = int(parts[-1])
+
+        blocks[current] += n * 3
+
+    elif parts[0] not in ["START", "END"]:
+
+        blocks[current] += 3
+
+print("BLOCK TABLE")
+
+addr = start_addr
+
+for i,b in enumerate(order):
+
+    print(i,"\t",b,"\t",
+          hex(addr)[2:].upper(),
+          "\t",
+          hex(blocks[b])[2:].upper())
+
+    addr += blocks[b]
